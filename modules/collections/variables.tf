@@ -104,6 +104,23 @@ variable "cloudwatch_logs_source_url" {
   default     = ""
 }
 
+variable "add_fields_to_host_metrics_sources" {
+  type        = bool
+  description = <<EOT
+            Set to true to add the account, accountid and Namespace (AWS/EC2) fields to the existing Sumo Logic Host Metrics sources that collect from the EC2 instances of this AWS account and region.
+            The sources are discovered through the EC2 instances (and a Sumo Logic metrics query for the last hour); no source is created. The fields are removed again on terraform destroy.
+            Terraform equivalent of the host_metrics_add_fields CloudFormation template.
+            Requires python3 with the "sumologic-sdk" package (the same one the other existing-source options use) on the machine running Terraform and the ec2:DescribeInstances permission.
+        EOT
+  default     = false
+}
+
+variable "host_metrics_fields_version" {
+  type        = string
+  description = "Change this value to force the fields to be re-applied to the Host Metrics sources, e.g. after new EC2 instances or Host Metrics sources were added."
+  default     = "1"
+}
+
 variable "existing_iam_details" {
   type = object({
     create_iam_role = bool
@@ -444,6 +461,8 @@ variable "cloudwatch_logs_source_details" {
       create_bucket        = bool
       bucket_name          = string
       force_destroy_bucket = bool
+      # Kinesis Firehose Log Source only. Optional, so that existing configurations keep working.
+      enable_s3_auto_replay = optional(bool, true)
     })
     lambda_log_forwarder_config = object({
       email_id               = string
@@ -459,6 +478,7 @@ variable "cloudwatch_logs_source_details" {
             Use bucket_details section with Kinesis Firehose Log Source:
             If create_bucket is false, provide a name of an existing S3 bucket where you would like to store cloudwatch logs. If this is empty, a new bucket will be created.
             If create_bucket is true, the script creates a bucket, the name of the bucket has to be unique; this is achieved internally by generating a random-id and then post-fixing it to the “aws-observability-” string.
+            enable_s3_auto_replay: Defaults to true. Configures S3 auto replay on the Kinesis Firehose Log Source, so that Sumo Logic ingests the logs that Kinesis Firehose failed to deliver and stored in this bucket (under http-endpoint-failed/). The module creates an IAM role that Sumo Logic assumes to read the bucket. Failed objects are not deleted from the bucket after they are ingested.
 
             Use lambda_log_forwarder_config section with Lambda Log Forwarder:
             Provide your email_id to receive alerts. You will receive a confirmation email after the deployment is complete. Follow the instructions in this email to validate the address.
