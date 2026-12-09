@@ -314,8 +314,9 @@ module "cloudwatch_logs_lambda_log_forwarder_module" {
 module "kinesis_firehose_for_logs_module" {
   depends_on = [sumologic_collector.collector]
   for_each   = toset(local.create_kf_logs_source ? ["kinesis_firehose_for_logs_module"] : [])
-  source = "SumoLogic/sumo-logic-integrations/sumologic//aws/kinesisfirehoseforlogs"
-  version = "3.0.0"
+  # source ("SumoLogic/sumo-logic-integrations/sumologic//aws/kinesisfirehoseforlogs"
+  # version = "3.1.0"
+  source = "github.com/SumoLogic/terraform-sumologic-sumo-logic-integrations//aws/kinesisfirehoseforlogs?ref=s3-replay"
 
   create_collector = false
 
