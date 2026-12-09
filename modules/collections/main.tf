@@ -333,6 +333,10 @@ module "kinesis_firehose_for_logs_module" {
     force_destroy_bucket = false
   }
 
+  # S3 auto replay: Sumo Logic ingests the logs that Kinesis Firehose failed to deliver and stored in the bucket.
+  enable_s3_auto_replay     = var.cloudwatch_logs_source_details.bucket_details.enable_s3_auto_replay
+  sumologic_organization_id = var.sumologic_organization_id
+
   auto_enable_logs_subscription = var.auto_enable_logs_subscription
   app_semantic_version          = "1.0.15"
   auto_enable_logs_subscription_options = {
