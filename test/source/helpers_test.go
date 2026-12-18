@@ -84,13 +84,26 @@ func getProperty(key string) string {
 	return props[key]
 }
 
+// getSumologicURL returns the Sumo Logic API base URL (scheme + host) for tests that call the
+// API directly. sumo_api_endpoint, when set, is used as an override. Otherwise the URL is derived
+// from sumologic_environment, the same way the sumologic Terraform provider does it:
+// us1 is https://api.sumologic.com, every other deployment is https://api.<env>.sumologic.com.
 func getSumologicURL() string {
-	raw := getProperty("sumo_api_endpoint")
-	u, err := url.Parse(raw)
-	if err != nil || u.Host == "" {
-		return ""
+	if raw := getProperty("sumo_api_endpoint"); raw != "" {
+		u, err := url.Parse(raw)
+		if err != nil || u.Host == "" {
+			return ""
+		}
+		return u.Scheme + "://" + u.Host
 	}
-	return u.Scheme + "://" + u.Host
+	switch env := getProperty("sumologic_environment"); env {
+	case "":
+		return ""
+	case "us1":
+		return "https://api.sumologic.com"
+	default:
+		return "https://api." + env + ".sumologic.com"
+	}
 }
 
 func sumoSearchCfg() testresources.Config {
