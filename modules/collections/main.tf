@@ -314,8 +314,9 @@ module "cloudwatch_logs_lambda_log_forwarder_module" {
 module "kinesis_firehose_for_logs_module" {
   depends_on = [sumologic_collector.collector]
   for_each   = toset(local.create_kf_logs_source ? ["kinesis_firehose_for_logs_module"] : [])
-  source = "SumoLogic/sumo-logic-integrations/sumologic//aws/kinesisfirehoseforlogs"
-  version = "3.0.0"
+  # source ("SumoLogic/sumo-logic-integrations/sumologic//aws/kinesisfirehoseforlogs"
+  # version = "3.1.0"
+  source = "github.com/SumoLogic/terraform-sumologic-sumo-logic-integrations//aws/kinesisfirehoseforlogs?ref=s3-replay"
 
   create_collector = false
 
@@ -332,6 +333,10 @@ module "kinesis_firehose_for_logs_module" {
     bucket_name          = var.cloudwatch_logs_source_details.bucket_details.create_bucket ? aws_s3_bucket.s3_bucket["s3_bucket"].bucket : var.cloudwatch_logs_source_details.bucket_details.bucket_name
     force_destroy_bucket = false
   }
+
+  # S3 auto replay: Sumo Logic ingests the logs that Kinesis Firehose failed to deliver and stored in the bucket.
+  enable_s3_auto_replay     = var.cloudwatch_logs_source_details.bucket_details.enable_s3_auto_replay
+  sumologic_organization_id = var.sumologic_organization_id
 
   auto_enable_logs_subscription = var.auto_enable_logs_subscription
   app_semantic_version          = "1.0.15"

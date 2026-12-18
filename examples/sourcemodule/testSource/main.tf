@@ -33,6 +33,26 @@ module "collection-module" {
   # CW logs 
   # logs_source_url = "https://api.sumologic.com/api/v1/collectors/185689129/sources/915277706"
   collect_cloudwatch_logs = var.collect_logs_cloudwatch
+  # Same as the module's default for cloudwatch_logs_source_details, except enable_s3_auto_replay (Kinesis Firehose Log Source only)
+  cloudwatch_logs_source_details = {
+    source_name     = "CloudWatch Logs (Region)"
+    source_category = "aws/observability/cloudwatch/logs"
+    description     = "This source is created using Sumo Logic terraform AWS Observability module to collect AWS Cloudwatch Logs."
+    fields          = {}
+    bucket_details = {
+      create_bucket         = true
+      bucket_name           = "aws-observability-random-id"
+      force_destroy_bucket  = false
+      enable_s3_auto_replay = var.enable_s3_auto_replay
+    }
+    lambda_log_forwarder_config = {
+      email_id               = "test@gmail.com"
+      workers                = 4
+      log_format             = "Others"
+      include_log_group_info = true
+      log_stream_prefix      = []
+    }
+  }
   auto_enable_logs_subscription_options = {
     "filter" : var.auto_enable_logs_filters
     "tags_filter" : var.auto_enable_logs_tags_filters

@@ -217,6 +217,14 @@ variable "collect_logs_cloudwatch" {
   default = "Kinesis Firehose Log Source"
 }
 
+variable "enable_s3_auto_replay" {
+  type        = bool
+  description = "Kinesis Firehose Log Source only. true - Sumo Logic ingests the logs Kinesis Firehose failed to deliver and stored in the bucket (S3 auto replay). false - turns it off. null (default) - not set: the module's own default applies (true)."
+  # null on purpose: it makes the module fall back to its optional(bool, true) default, so tests that leave
+  # this unset exercise the module's real default instead of a copy of it kept here.
+  default = null
+}
+
 variable "collect_cloudtrail" {
   type        = bool
   description = <<EOT
