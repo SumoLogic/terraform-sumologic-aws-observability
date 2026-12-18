@@ -417,6 +417,16 @@ variable "executeTest6" {
   description = "True - If you want to execute this TestCase"
   default     = false
 }
+variable "add_fields_to_host_metrics_sources" {
+  type        = bool
+  description = "True - adds the account, accountid and Namespace fields to the existing Host Metrics sources of the EC2 instances in this account/region."
+  default     = false
+}
+variable "host_metrics_fields_version" {
+  type        = string
+  description = "Change this value to re-apply the fields to the Host Metrics sources."
+  default     = "1"
+}
 variable "aws_resource_tags" {
   description = "Map of tags to apply to all AWS resources provisioned through the test Source Module"
   type        = map(string)

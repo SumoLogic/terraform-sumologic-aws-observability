@@ -18,6 +18,18 @@ Set variables in:
 
 Required variables: `sumologic_access_id`, `sumologic_access_key`, `sumologic_organization_id`, `sumologic_environment`, `aws_account_alias`, `sumo_api_endpoint`.
 
+### Host Metrics tests
+
+`TestHostMetrics_AddAndRemoveFields` needs a real Host Metrics source, so it launches a `t3.small` EC2 instance that installs a Sumo Logic Installed Collector. It reads a Sumo Logic **Installation Token** from the environment and is skipped when the variable is unset:
+
+```bash
+# Administration > Security > Installation Tokens
+read -rs "SUMO_INSTALL_TOKEN?Installation token: "; export SUMO_INSTALL_TOKEN
+go test -v -timeout 60m ./test/source/ -run ^TestHostMetrics_AddAndRemoveFields$
+```
+
+It needs Python 3 with `sumologic-sdk` (`pip3 install sumologic-sdk`) and `ec2:DescribeInstances`, `ec2:RunInstances`, `ec2:TerminateInstances` permissions. The instance and the collector are removed at the end of the test. The two plan-only tests (`TestHostMetrics_DisabledByDefault`, `TestHostMetrics_EnabledPlan`) create nothing and need only the `main.auto.tfvars` values below.
+
 ### How to Run
 
 From the repository root:
@@ -78,6 +90,9 @@ TEST_TIMEOUT=240m ./unit_tests.sh                        # override timeout
 | `source_tags_test.go` | `TestTags_Propagation` | `aws_resource_tags` propagated to S3, IAM, KF, CloudTrail |
 | | `TestTags_UpdateExisting` | Tag update re-applied without destroying resources |
 | | `TestTags_RemoveTags` | Removed tag keys absent after re-apply |
+| `source_hostmetrics_test.go` | `TestHostMetrics_DisabledByDefault` | Plan only. `add_fields_to_host_metrics_sources` not set; no Host Metrics resource or EC2 lookup planned |
+| | `TestHostMetrics_EnabledPlan` | Plan only. Option on; resource planned with `account`, `accountid`, `Namespace=AWS/EC2`, reuses `attach_fields_to_source.py`, creates no source |
+| | `TestHostMetrics_AddAndRemoveFields` | Launches EC2 + Installed Collector + Host Metrics source; apply adds the 3 fields, re-plan has no changes, destroy removes only those 3 and keeps other fields. Needs `SUMO_INSTALL_TOKEN`; skipped without it |
 | `source_update_test.go` | `TestUpdate_AddCloudTrail` | Add CloudTrail to existing deployment; no destroys |
 | | `TestUpdate_LambdaToKinesis` | Switch Lambda→KF Logs; Lambda removed, KF added |
 | | `TestUpdate_NamespaceChange` | Add/remove CloudWatch metric namespaces |

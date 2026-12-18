@@ -82,6 +82,14 @@ func ExpectedResources(vars map[string]interface{}) []string {
 		)
 	}
 
+	// Existing Host Metrics sources get fields added (no source is created)
+	if getBool(vars, "add_fields_to_host_metrics_sources", false) {
+		resources = append(resources,
+			`module.collection-module.data.aws_instances.host_metrics["host_metrics"]`,
+			`module.collection-module.null_resource.AddFieldsToHostMetricsSources["add_fields_to_source"]`,
+		)
+	}
+
 	// Common Sumo Logic fields always created by testSource module
 	for _, field := range []string{"account", "region", "accountid", "namespace", "loadbalancer",
 		"loadbalancername", "apiname", "tablename", "instanceid", "clustername",

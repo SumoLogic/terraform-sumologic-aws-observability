@@ -58,5 +58,9 @@ module "collection-module" {
     "source_name" : "CloudWatch Metrics us-east-1"
   }
   aws_resource_tags = var.aws_resource_tags
+
+  # Add fields to existing Host Metrics sources of the EC2 instances in this account/region
+  add_fields_to_host_metrics_sources = var.add_fields_to_host_metrics_sources
+  host_metrics_fields_version        = var.host_metrics_fields_version
   # wait_for_seconds = "10"
 }
